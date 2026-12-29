@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>東華漢學｜編輯部任務清單</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            paper: '#FAF8F4',
+            ink: '#1F2933',
+            seal: '#7C2D12',
+            sealDark: '#5C1F0C',
+            crimson: '#DC2626',
+            bamboo: '#15803D',
+            bambooLight: '#F0FDF4',
+            stoneBorder: '#E5DFD3',
+            warmMuted: '#6B655B',
+            whisperBg: '#FDFBF7'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif TC"', '"PMingLiU"', 'Georgia', 'serif'],
+            sans: ['"Inter"', '"Noto Sans TC"', '"PingFang TC"', '"Microsoft JhengHei"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF8F4;
+      color: #1F2933;
+      font-family: "Inter", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+    .seal-badge {
+      border: 1.5px solid #7C2D12;
+      color: #7C2D12;
+      background-color: rgba(124, 45, 18, 0.06);
+    }
+    .task-checkbox {
+      appearance: none;
+      width: 1.35rem;
+      height: 1.35rem;
+      border: 2px solid #BDB5A6;
+      border-radius: 0.375rem;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+    .task-checkbox:hover:not(:disabled) {
+      border-color: #15803D;
+    }
+    .task-checkbox:checked {
+      background-color: #15803D;
+      border-color: #15803D;
+    }
+    .task-checkbox:disabled {
+      cursor: default;
+      opacity: 0.85;
+    }
+    .task-checkbox:checked::after {
+      content: "";
+      width: 0.35rem;
+      height: 0.65rem;
+      border: solid #FFFFFF;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-stoneBorder">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-seal text-white flex items-center justify-center font-serif font-bold text-lg shadow-sm shrink-0">
+          漢
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif font-bold text-lg sm:text-xl tracking-wide text-ink truncate">東華漢學｜編輯部任務清單</h1>
+          <div class="flex items-center gap-2 text-xs text-warmMuted">
+            <span id="modeIndicator" class="inline-flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+              <span>單機預覽模式</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="openSettingsBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg border border-stoneBorder bg-paper hover:bg-stone-100 text-ink transition">
+          GAS 連線設定
+        </button>
+        <div id="userControls" class="hidden items-center gap-2">
+          <span id="currentUserBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 text-ink border border-stoneBorder"></span>
+          <button id="logoutBtn" type="button" class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg bg-ink text-white hover:bg-slate-700 transition">
+            登出
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- Login View -->
+    <section id="loginSection" class="max-w-md mx-auto mt-4 sm:mt-10">
+      <div class="bg-white rounded-2xl border border-stoneBorder shadow-sm p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <span class="seal-badge inline-block px-2.5 py-0.5 rounded text-xs font-serif tracking-widest mb-3">編輯部專用</span>
+          <h2 class="font-serif text-2xl font-bold text-ink">系統登入</h2>
+          <p class="text-sm text-warmMuted mt-1.5">請使用主編或助理編輯之專屬帳號密碼</p>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label for="loginUsername" class="block text-sm font-medium text-ink mb-1">帳號</label>
+            <input id="loginUsername" type="text" required autocomplete="username" placeholder="請輸入帳號"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm" />
+          </div>
+          <div>
+            <label for="loginPassword" class="block text-sm font-medium text-ink mb-1">密碼</label>
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="請輸入密碼"
+              class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm" />
+          </div>
+          <p id="loginError" class="hidden text-xs text-crimson bg-red-50 border border-red-200 rounded-lg px-3 py-2"></p>
+          <button id="loginSubmitBtn" type="submit"
+            class="w-full py-2.5 px-4 rounded-lg bg-seal hover:bg-sealDark text-white font-medium text-sm shadow-sm transition">
+            登入編務系統
+          </button>
+        </form>
+
+        <!-- Quick Demo Helper -->
+        <div id="demoCredentialsBox" class="mt-6 pt-5 border-t border-stoneBorder">
+          <p class="text-xs font-medium text-warmMuted mb-2.5">單機預覽測試帳號（與第一版預設一致，點擊登入）：</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-demo-user="chief" data-demo-pass="1234"
+              class="demo-fill-btn text-left p-2.5 rounded-lg border border-stoneBorder bg-paper hover:border-seal/50 transition">
+              <div class="text-xs font-bold text-seal">主編帳號</div>
+              <div class="text-xs text-warmMuted mt-0.5">chief / 1234</div>
+            </button>
+            <button type="button" data-demo-user="assistant" data-demo-pass="1234"
+              class="demo-fill-btn text-left p-2.5 rounded-lg border border-stoneBorder bg-paper hover:border-bamboo/50 transition">
+              <div class="text-xs font-bold text-bamboo">助理編輯帳號</div>
+              <div class="text-xs text-warmMuted mt-0.5">assistant / 1234</div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-center text-xs text-warmMuted mt-4 leading-relaxed">
+        前後端分離架構：透過獨立帳密驗證，完全不受 Chrome 學校帳號或多重 Google 帳號切換影響。
+      </p>
+    </section>
+
+    <!-- App Dashboard View -->
+    <section id="appSection" class="hidden space-y-6">
+
+      <!-- Primary Workspace Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-stoneBorder pb-3">
+        <div class="inline-flex bg-white p-1 rounded-xl border border-stoneBorder shadow-xs">
+          <button type="button" data-main-tab="tasks" class="main-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition bg-seal text-white">
+            公共任務清單
+          </button>
+          <button type="button" data-main-tab="whispers" class="main-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition text-warmMuted hover:text-ink">
+            個人竊竊私語
+          </button>
+        </div>
+        <button id="refreshBtn" type="button"
+          class="px-3.5 py-2 rounded-lg border border-stoneBorder bg-white hover:bg-stone-50 text-xs sm:text-sm font-medium text-ink transition">
+          重新同步資料
+        </button>
+      </div>
+
+      <!-- TAB 1: PUBLIC TASKS -->
+      <div id="tasksTabPanel" class="space-y-6">
+
+        <!-- Stats Summary Bar -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-xl border border-stoneBorder p-4">
+            <div class="text-xs text-warmMuted">總任務數</div>
+            <div id="statTotal" class="text-2xl font-bold text-ink mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-stoneBorder p-4">
+            <div class="text-xs text-warmMuted">待辦中</div>
+            <div id="statPending" class="text-2xl font-bold text-amber-700 mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-stoneBorder p-4">
+            <div class="text-xs text-warmMuted">已核銷</div>
+            <div id="statCompleted" class="text-2xl font-bold text-bamboo mt-1">0</div>
+          </div>
+          <div class="bg-white rounded-xl border border-stoneBorder p-4">
+            <div class="text-xs text-warmMuted">24h內到期／逾期</div>
+            <div id="statUrgent" class="text-2xl font-bold text-crimson mt-1">0</div>
+          </div>
+        </div>
+
+        <!-- Add Task Card -->
+        <div class="bg-white rounded-2xl border border-stoneBorder shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h2 class="font-serif text-lg font-bold text-ink">登錄新待辦事項</h2>
+            <span class="text-xs text-warmMuted">系統將自動記錄登記人、登記日期，並發信通知其他編輯部成員</span>
+          </div>
+
+          <form id="addTaskForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-7">
+                <label for="taskNameInput" class="block text-xs font-medium text-warmMuted mb-1">任務名稱 *</label>
+                <input id="taskNameInput" type="text" required placeholder="例如：第42期外審意見彙整寄送"
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm" />
+              </div>
+              <div class="sm:col-span-5">
+                <label for="taskDueInput" class="block text-xs font-medium text-warmMuted mb-1">截止時間 *</label>
+                <input id="taskDueInput" type="datetime-local" required
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+              <div class="sm:col-span-9">
+                <label for="taskInitialNoteInput" class="block text-xs font-medium text-warmMuted mb-1">初始備註（選填，將同步存入公共任務備註並附於通知信）</label>
+                <input id="taskInitialNoteInput" type="text" placeholder="可補充聯絡窗口、稿件編號或注意事項..."
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm" />
+              </div>
+              <div class="sm:col-span-3">
+                <button id="addTaskBtn" type="submit"
+                  class="w-full py-2.5 px-4 rounded-lg bg-seal hover:bg-sealDark text-white font-medium text-sm shadow-sm transition">
+                  ＋ 登錄任務
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="inline-flex bg-white p-1 rounded-xl border border-stoneBorder self-start">
+            <button type="button" data-filter="all" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-ink text-white">
+              全部
+            </button>
+            <button type="button" data-filter="pending" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-warmMuted hover:text-ink">
+              待辦中
+            </button>
+            <button type="button" data-filter="completed" class="filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-warmMuted hover:text-ink">
+              已核銷
+            </button>
+          </div>
+
+          <input id="searchInput" type="text" placeholder="搜尋任務名稱、人員或備註..."
+            class="w-full sm:w-64 px-3.5 py-1.5 rounded-lg border border-stoneBorder bg-white text-sm focus:outline-none focus:ring-2 focus:ring-seal/30" />
+        </div>
+
+        <!-- Task List Container -->
+        <div id="taskListContainer" class="space-y-3.5"></div>
+      </div>
+
+      <!-- TAB 2: PERSONAL WHISPERS -->
+      <div id="whispersTabPanel" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-stoneBorder shadow-sm p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-serif text-lg font-bold text-ink">個人竊竊私語（私人編務雜記）</h2>
+              <p id="whisperPrivacyHint" class="text-xs text-warmMuted mt-0.5">依登入帳號嚴格隔離，僅限本人檢視、修改與刪除。</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-stone-100 text-warmMuted border border-stoneBorder">
+              私人空間
+            </span>
+          </div>
+
+          <form id="addWhisperForm" class="space-y-3">
+            <textarea id="whisperContentInput" rows="3" required placeholder="記錄待確認的審稿想法、個人待辦備忘或臨時筆記..."
+              class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-whisperBg focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 focus:border-seal text-sm resize-y"></textarea>
+            <div class="flex justify-end">
+              <button id="addWhisperBtn" type="submit"
+                class="px-5 py-2 rounded-lg bg-seal hover:bg-sealDark text-white text-sm font-medium shadow-sm transition">
+                ＋ 儲存私人雜記
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <div id="whisperListContainer" class="space-y-3"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- GAS Settings Modal -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stoneBorder shadow-xl max-w-lg w-full p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-lg font-bold text-ink">GAS 試算表後端連線設定</h3>
+        <button id="closeSettingsBtn" type="button" class="text-warmMuted hover:text-ink text-xl leading-none px-1">&times;</button>
+      </div>
+      <p class="text-xs text-warmMuted leading-relaxed mb-4">
+        貼上您使用<strong>個人 Gmail</strong> 部署的 Google Apps Script 網頁應用程式網址（結尾為 <code class="bg-stone-100 px-1 rounded">/exec</code>），即可連線您原有的「任務清單／帳號管理／任務備註／個人竊竊私語」試算表；留空則使用單機預覽模式。
+      </p>
+      <form id="settingsForm" class="space-y-4">
+        <div>
+          <label for="gasUrlInput" class="block text-xs font-medium text-ink mb-1">GAS Web App URL</label>
+          <input id="gasUrlInput" type="url" placeholder="https://script.google.com/macros/s/xxxxx/exec"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-paper/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 text-sm" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button id="clearGasUrlBtn" type="button" class="px-3.5 py-2 rounded-lg border border-stoneBorder text-xs sm:text-sm text-warmMuted hover:bg-stone-50 transition">
+            切回預覽模式
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-seal hover:bg-sealDark text-white text-xs sm:text-sm font-medium transition">
+            儲存設定
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Complete Task Modal -->
+  <div id="completeModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stoneBorder shadow-xl max-w-sm w-full p-6">
+      <h3 class="font-serif text-lg font-bold text-ink mb-2">確認核銷此任務？</h3>
+      <p id="completeModalText" class="text-sm text-warmMuted mb-5 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelCompleteBtn" type="button" class="px-3.5 py-2 rounded-lg border border-stoneBorder text-sm text-ink hover:bg-stone-50 transition">
+          取消
+        </button>
+        <button id="confirmCompleteBtn" type="button" class="px-4 py-2 rounded-lg bg-bamboo hover:bg-green-800 text-white text-sm font-medium transition">
+          確認核銷
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Whisper Confirmation Modal -->
+  <div id="deleteWhisperModal" class="hidden fixed inset-0 z-40 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-stoneBorder shadow-xl max-w-sm w-full p-6">
+      <h3 class="font-serif text-lg font-bold text-ink mb-2">確認刪除此筆私人雜記？</h3>
+      <p class="text-sm text-warmMuted mb-5">刪除後將無法復原，確定要移除嗎？</p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelDeleteWhisperBtn" type="button" class="px-3.5 py-2 rounded-lg border border-stoneBorder text-sm text-ink hover:bg-stone-50 transition">
+          取消
+        </button>
+        <button id="confirmDeleteWhisperBtn" type="button" class="px-4 py-2 rounded-lg bg-crimson hover:bg-red-700 text-white text-sm font-medium transition">
+          確認刪除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 若將此檔案放上 GitHub Pages，請將部署後的 GAS 網址填入下方雙引號內：
+    // 例：const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+    // =========================================================================
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwWtLRlfeZuXoSMJNy565dKW9zlcPy_uLNcY7qkfJp45azrBQaqDs6d0DxHKgM8uyS/exec";
+
+    const STORAGE_KEYS = {
+      GAS_URL: "ndhu_sinology_v2_gas_url",
+      SESSION: "ndhu_sinology_v2_session",
+      DEMO_TASKS: "ndhu_sinology_v2_demo_tasks",
+      DEMO_WHISPERS: "ndhu_sinology_v2_demo_whispers"
+    };
+
+    const DEMO_USERS = [
+      { username: "chief", password: "1234", displayName: "主編" },
+      { username: "assistant", password: "1234", displayName: "助理編輯" }
+    ];
+
+    const INITIAL_DEMO_TASKS = [
+      {
+        id: "T1735450000001",
+        title: "第42期外審委員名單確認與邀稿信寄發",
+        deadline: "2026-12-30 12:00",
+        registrant: "主編",
+        regDate: "2026-12-28 10:15",
+        status: "待辦",
+        completer: "",
+        compDate: "",
+        notes: [
+          {
+            id: "N1735450000001",
+            content: "請優先確認明清思想組兩位審查委員回覆狀況。",
+            author: "主編",
+            createdAt: "2026-12-28 10:15"
+          }
+        ]
+      },
+      {
+        id: "T1735450000002",
+        title: "核對本期三篇論文英文摘要與關鍵詞格式",
+        deadline: "2027-01-04 17:00",
+        registrant: "助理編輯",
+        regDate: "2026-12-29 09:30",
+        status: "待辦",
+        completer: "",
+        compDate: "",
+        notes: []
+      },
+      {
+        id: "T1735450000003",
+        title: "第41期電子檔上傳華藝與國圖遠距系統",
+        deadline: "2026-12-26 17:00",
+        registrant: "主編",
+        regDate: "2026-12-20 14:20",
+        status: "已核銷",
+        completer: "助理編輯",
+        compDate: "2026-12-25 16:42",
+        notes: [
+          {
+            id: "N1735450000002",
+            content: "已完成上傳並取得確認回執。",
+            author: "助理編輯",
+            createdAt: "2026-12-25 16:40"
+          }
+        ]
+      }
+    ];
+
+    const INITIAL_DEMO_WHISPERS = {
+      chief: [
+        {
+          id: "W1735450000001",
+          content: "下週編委會記得討論第43期專號徵稿主題與截稿日。",
+          createdAt: "2026-12-28 15:10",
+          updatedAt: ""
+        }
+      ],
+      assistant: [
+        {
+          id: "W1735450000002",
+          content: "整理印刷廠報價單，星期五前彙整給主編核閱。",
+          createdAt: "2026-12-29 11:05",
+          updatedAt: ""
+        }
+      ]
+    };
+
+    const state = {
+      gasUrl: "",
+      user: null,
+      token: "",
+      activeTab: "tasks",
+      tasks: [],
+      whispers: [],
+      expandedNoteIds: {},
+      editingWhisperId: null,
+      filter: "all",
+      search: "",
+      loadingTasks: false,
+      loadingWhispers: false,
+      pendingCompleteTask: null,
+      pendingDeleteWhisperId: null
+    };
+
+    // Storage helpers
+    function readStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw !== null ? raw : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeStorage(key, value) {
+      try {
+        if (value === null) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, value);
+        }
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    function isDemoMode() {
+      return !state.gasUrl;
+    }
+
+    function formatNowTaiwan() {
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function getDefaultDueInput() {
+      const d = new Date();
+      d.setDate(d.getDate() + 3);
+      d.setHours(17, 0, 0, 0);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getDeadlineStatus(task) {
+      if (task.status === "已核銷") return "done";
+      if (!task.deadline) return "normal";
+      const parsed = new Date(task.deadline.replace(" ", "T"));
+      if (isNaN(parsed.getTime())) return "normal";
+      const diffMs = parsed.getTime() - Date.now();
+      if (diffMs <= 0) return "overdue";
+      if (diffMs <= 24 * 60 * 60 * 1000) return "soon";
+      return "normal";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toastContainer");
+      const toast = document.createElement("div");
+      const colorMap = {
+        info: "bg-ink text-white",
+        success: "bg-bamboo text-white",
+        error: "bg-crimson text-white"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium transition-all duration-200 ${colorMap[type] || colorMap.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-1");
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    // GAS JSON API Caller
+    async function callGasApi(action, payload = {}) {
+      if (!state.gasUrl) {
+        throw new Error("尚未設定 GAS 網址");
+      }
+      const response = await fetch(state.gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action,
+          token: state.token,
+          ...payload
+        })
+      });
+      if (!response.ok) {
+        throw new Error(`伺服器回應異常 (${response.status})`);
+      }
+      const result = await response.json();
+      if (!result.success) {
+        if (result.code === "UNAUTHORIZED") {
+          handleLogout(true);
+        }
+        throw new Error(result.message || "操作失敗");
+      }
+      return result;
+    }
+
+    // Demo persistence
+    function loadDemoTasks() {
+      const raw = readStorage(STORAGE_KEYS.DEMO_TASKS, "");
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(INITIAL_DEMO_TASKS));
+    }
+
+    function saveDemoTasks(tasks) {
+      writeStorage(STORAGE_KEYS.DEMO_TASKS, JSON.stringify(tasks));
+    }
+
+    function loadAllDemoWhispersMap() {
+      const raw = readStorage(STORAGE_KEYS.DEMO_WHISPERS, "");
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(INITIAL_DEMO_WHISPERS));
+    }
+
+    function saveDemoWhispersForUser(username, list) {
+      const map = loadAllDemoWhispersMap();
+      map[username] = list;
+      writeStorage(STORAGE_KEYS.DEMO_WHISPERS, JSON.stringify(map));
+    }
+
+    // Auth Actions
+    async function handleLogin(username, password) {
+      const errorEl = document.getElementById("loginError");
+      const submitBtn = document.getElementById("loginSubmitBtn");
+      errorEl.classList.add("hidden");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "驗證中...";
+
+      try {
+        if (isDemoMode()) {
+          const matched = DEMO_USERS.find((u) => u.username === username && u.password === password);
+          if (!matched) {
+            throw new Error("帳號或密碼錯誤，請重新確認。");
+          }
+          state.user = { username: matched.username, displayName: matched.displayName };
+          state.token = "demo-token-" + Date.now();
+          state.tasks = loadDemoTasks();
+          const wMap = loadAllDemoWhispersMap();
+          state.whispers = Array.isArray(wMap[matched.username]) ? wMap[matched.username] : [];
+        } else {
+          const res = await callGasApi("login", { username, password });
+          state.user = { username: res.username, displayName: res.displayName };
+          state.token = res.token;
+          await Promise.all([fetchTasks(), fetchWhispers()]);
+        }
+
+        state.activeTab = "tasks";
+        state.editingWhisperId = null;
+        writeStorage(STORAGE_KEYS.SESSION, JSON.stringify({ user: state.user, token: state.token }));
+        showToast(`歡迎回來，${state.user.displayName}`, "success");
+        renderAll();
+      } catch (err) {
+        errorEl.textContent = err.message || "登入失敗，請稍後再試";
+        errorEl.classList.remove("hidden");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "登入編務系統";
+      }
+    }
+
+    function handleLogout(expired = false) {
+      if (!isDemoMode() && state.token && !expired) {
+        callGasApi("logout").catch(() => {});
+      }
+      state.user = null;
+      state.token = "";
+      state.tasks = [];
+      state.whispers = [];
+      state.editingWhisperId = null;
+      writeStorage(STORAGE_KEYS.SESSION, null);
+      document.getElementById("loginPassword").value = "";
+      showToast(expired ? "登入狀態已逾時，請重新登入" : "已登出系統", "info");
+      renderAll();
+    }
+
+    // Task Actions
+    async function fetchTasks() {
+      if (isDemoMode()) {
+        state.tasks = loadDemoTasks();
+        renderTaskList();
+        renderStats();
+        return;
+      }
+      state.loadingTasks = true;
+      renderTaskList();
+      try {
+        const res = await callGasApi("getTasks");
+        state.tasks = Array.isArray(res.tasks) ? res.tasks : [];
+      } catch (err) {
+        showToast(err.message || "讀取任務清單失敗", "error");
+      } finally {
+        state.loadingTasks = false;
+        renderTaskList();
+        renderStats();
+      }
+    }
+
+    async function handleAddTask(title, deadlineRaw, initialNote) {
+      const btn = document.getElementById("addTaskBtn");
+      const cleanTitle = title.trim();
+      const cleanNote = (initialNote || "").trim();
+      const deadline = deadlineRaw.replace("T", " ");
+      btn.disabled = true;
+      btn.textContent = "登錄中...";
+
+      try {
+        if (isDemoMode()) {
+          const nowStr = formatNowTaiwan();
+          const newTask = {
+            id: "T" + Date.now(),
+            title: cleanTitle,
+            deadline,
+            registrant: state.user.displayName,
+            regDate: nowStr,
+            status: "待辦",
+            completer: "",
+            compDate: "",
+            notes: cleanNote
+              ? [{ id: "N" + Date.now(), content: cleanNote, author: state.user.displayName, createdAt: nowStr }]
+              : []
+          };
+          state.tasks.unshift(newTask);
+          saveDemoTasks(state.tasks);
+          if (cleanNote) state.expandedNoteIds[newTask.id] = true;
+        } else {
+          const res = await callGasApi("addTask", { title: cleanTitle, deadline, initialNote: cleanNote });
+          state.tasks = Array.isArray(res.tasks) ? res.tasks : state.tasks;
+        }
+        document.getElementById("taskNameInput").value = "";
+        document.getElementById("taskInitialNoteInput").value = "";
+        document.getElementById("taskDueInput").value = getDefaultDueInput();
+        showToast(isDemoMode() ? "已登錄待辦事項（雲端模式將自動寄信通知）" : "已登錄待辦事項並寄出通知信", "success");
+        renderTaskList();
+        renderStats();
+      } catch (err) {
+        showToast(err.message || "登錄任務失敗", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "＋ 登錄任務";
+      }
+    }
+
+    async function handleCompleteTask(taskId) {
+      try {
+        if (isDemoMode()) {
+          const target = state.tasks.find((t) => t.id === taskId);
+          if (!target) return;
+          if (target.status === "已核銷") {
+            showToast("此任務先前已被核銷。", "info");
+            return;
+          }
+          target.status = "已核銷";
+          target.completer = state.user.displayName;
+          target.compDate = formatNowTaiwan();
+          saveDemoTasks(state.tasks);
+        } else {
+          const res = await callGasApi("completeTask", { taskId });
+          state.tasks = Array.isArray(res.tasks) ? res.tasks : state.tasks;
+        }
+        showToast(isDemoMode() ? "已核銷任務並記錄完成人與時間" : "已核銷任務並寄出完成通知信", "success");
+        renderTaskList();
+        renderStats();
+      } catch (err) {
+        showToast(err.message || "核銷失敗", "error");
+        renderTaskList();
+      }
+    }
+
+    async function handleAddNote(taskId, taskTitle, content) {
+      const clean = (content || "").trim();
+      if (!clean) {
+        showToast("備註內容不能為空白。", "error");
+        return;
+      }
+      try {
+        if (isDemoMode()) {
+          const target = state.tasks.find((t) => t.id === taskId);
+          if (!target) return;
+          if (!Array.isArray(target.notes)) target.notes = [];
+          target.notes.push({
+            id: "N" + Date.now(),
+            content: clean,
+            author: state.user.displayName,
+            createdAt: formatNowTaiwan()
+          });
+          saveDemoTasks(state.tasks);
+        } else {
+          const res = await callGasApi("addNote", { taskId, taskTitle, content: clean });
+          state.tasks = Array.isArray(res.tasks) ? res.tasks : state.tasks;
+        }
+        state.expandedNoteIds[taskId] = true;
+        showToast("已新增公共任務備註", "success");
+        renderTaskList();
+      } catch (err) {
+        showToast(err.message || "新增備註失敗", "error");
+      }
+    }
+
+    // Whisper Actions
+    async function fetchWhispers() {
+      if (!state.user) return;
+      if (isDemoMode()) {
+        const map = loadAllDemoWhispersMap();
+        state.whispers = Array.isArray(map[state.user.username]) ? map[state.user.username] : [];
+        renderWhispers();
+        return;
+      }
+      state.loadingWhispers = true;
+      renderWhispers();
+      try {
+        const res = await callGasApi("getWhispers");
+        state.whispers = Array.isArray(res.whispers) ? res.whispers : [];
+      } catch (err) {
+        showToast(err.message || "讀取個人雜記失敗", "error");
+      } finally {
+        state.loadingWhispers = false;
+        renderWhispers();
+      }
+    }
+
+    async function handleAddWhisper(content) {
+      const clean = (content || "").trim();
+      if (!clean) {
+        showToast("雜記內容不能為空白。", "error");
+        return;
+      }
+      const btn = document.getElementById("addWhisperBtn");
+      btn.disabled = true;
+      btn.textContent = "儲存中...";
+      try {
+        if (isDemoMode()) {
+          const item = {
+            id: "W" + Date.now(),
+            content: clean,
+            createdAt: formatNowTaiwan(),
+            updatedAt: ""
+          };
+          state.whispers.unshift(item);
+          saveDemoWhispersForUser(state.user.username, state.whispers);
+        } else {
+          const res = await callGasApi("addWhisper", { content: clean });
+          state.whispers = Array.isArray(res.whispers) ? res.whispers : state.whispers;
+        }
+        document.getElementById("whisperContentInput").value = "";
+        showToast("已儲存個人雜記", "success");
+        renderWhispers();
+      } catch (err) {
+        showToast(err.message || "新增雜記失敗", "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "＋ 儲存私人雜記";
+      }
+    }
+
+    async function handleUpdateWhisper(whisperId, newContent) {
+      const clean = (newContent || "").trim();
+      if (!clean) {
+        showToast("雜記內容不能為空白。", "error");
+        return;
+      }
+      try {
+        if (isDemoMode()) {
+          const target = state.whispers.find((w) => w.id === whisperId);
+          if (!target) return;
+          target.content = clean;
+          target.updatedAt = formatNowTaiwan();
+          saveDemoWhispersForUser(state.user.username, state.whispers);
+        } else {
+          const res = await callGasApi("updateWhisper", { whisperId, newContent: clean });
+          state.whispers = Array.isArray(res.whispers) ? res.whispers : state.whispers;
+        }
+        state.editingWhisperId = null;
+        showToast("已更新個人雜記", "success");
+        renderWhispers();
+      } catch (err) {
+        showToast(err.message || "修改雜記失敗", "error");
+      }
+    }
+
+    async function handleDeleteWhisper(whisperId) {
+      try {
+        if (isDemoMode()) {
+          state.whispers = state.whispers.filter((w) => w.id !== whisperId);
+          saveDemoWhispersForUser(state.user.username, state.whispers);
+        } else {
+          const res = await callGasApi("deleteWhisper", { whisperId });
+          state.whispers = Array.isArray(res.whispers) ? res.whispers : state.whispers;
+        }
+        showToast("已刪除該筆私人雜記", "info");
+        renderWhispers();
+      } catch (err) {
+        showToast(err.message || "刪除雜記失敗", "error");
+      }
+    }
+
+    // Renderers
+    function renderModeIndicator() {
+      const el = document.getElementById("modeIndicator");
+      const demoBox = document.getElementById("demoCredentialsBox");
+      if (isDemoMode()) {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span><span>單機預覽模式</span>`;
+        demoBox.classList.remove("hidden");
+      } else {
+        el.innerHTML = `<span class="w-2 h-2 rounded-full bg-bamboo"></span><span>Google 試算表雲端連線</span>`;
+        demoBox.classList.add("hidden");
+      }
+    }
+
+    function renderStats() {
+      const total = state.tasks.length;
+      const completed = state.tasks.filter((t) => t.status === "已核銷").length;
+      const pending = total - completed;
+      const urgent = state.tasks.filter((t) => {
+        const s = getDeadlineStatus(t);
+        return s === "overdue" || s === "soon";
+      }).length;
+
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statPending").textContent = pending;
+      document.getElementById("statCompleted").textContent = completed;
+      document.getElementById("statUrgent").textContent = urgent;
+    }
+
+    function renderTaskList() {
+      const container = document.getElementById("taskListContainer");
+      if (state.loadingTasks) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-10 text-center text-sm text-warmMuted">
+            正在與 Google 試算表同步任務清單與備註...
+          </div>`;
+        return;
+      }
+
+      const keyword = state.search.trim().toLowerCase();
+      const filtered = state.tasks.filter((task) => {
+        const isDone = task.status === "已核銷";
+        if (state.filter === "pending" && isDone) return false;
+        if (state.filter === "completed" && !isDone) return false;
+        if (keyword) {
+          const notesText = (task.notes || []).map((n) => `${n.content} ${n.author}`).join(" ");
+          const hay = `${task.title} ${task.registrant} ${task.completer} ${task.deadline} ${notesText}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-10 text-center">
+            <p class="text-sm text-warmMuted">目前沒有符合條件的任務事項。</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((task) => {
+        const isDone = task.status === "已核銷";
+        const dStatus = getDeadlineStatus(task);
+        const notes = Array.isArray(task.notes) ? task.notes : [];
+        const isExpanded = Boolean(state.expandedNoteIds[task.id]);
+
+        const cardBg = isDone ? "bg-bambooLight/60 border-bamboo/25" : "bg-white border-stoneBorder";
+        const titleClass = isDone ? "line-through text-warmMuted" : "text-ink font-semibold";
+
+        let statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">待辦中</span>`;
+        if (isDone) {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-bamboo/15 text-bamboo">✔ 已核銷</span>`;
+        } else if (dStatus === "overdue") {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-crimson">已逾期</span>`;
+        } else if (dStatus === "soon") {
+          statusBadge = `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">24h內到期</span>`;
+        }
+
+        const completionRow = isDone
+          ? `<div class="mt-2 pt-2 border-t border-bamboo/20 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-bamboo">
+               <span><strong>完成人：</strong>${escapeHtml(task.completer)}</span>
+               <span><strong>完成時間：</strong>${escapeHtml(task.compDate)}</span>
+             </div>`
+          : "";
+
+        const notesListHtml = notes.length > 0
+          ? notes.map((n) => `
+              <div class="bg-paper rounded-lg border border-stoneBorder/80 px-3 py-2 text-xs">
+                <div class="flex items-center justify-between gap-2 text-warmMuted mb-1">
+                  <span class="font-semibold text-ink">${escapeHtml(n.author)}</span>
+                  <span>${escapeHtml(n.createdAt)}</span>
+                </div>
+                <p class="text-ink whitespace-pre-wrap leading-relaxed">${escapeHtml(n.content)}</p>
+              </div>`).join("")
+          : `<p class="text-xs text-warmMuted italic">尚無公共討論備註。</p>`;
+
+        const notesSectionHtml = isExpanded
+          ? `<div class="mt-3 pt-3 border-t border-stoneBorder/80 space-y-2.5">
+               <div class="space-y-2">${notesListHtml}</div>
+               <form class="add-note-form flex gap-2" data-task-id="${escapeHtml(task.id)}" data-task-title="${escapeHtml(task.title)}">
+                 <input type="text" name="noteContent" required placeholder="新增此任務的公共備註..."
+                   class="flex-1 px-3 py-1.5 rounded-lg border border-stoneBorder bg-white text-xs focus:outline-none focus:ring-2 focus:ring-seal/30" />
+                 <button type="submit" class="px-3 py-1.5 rounded-lg bg-ink hover:bg-slate-700 text-white text-xs font-medium shrink-0 transition">
+                   送出備註
+                 </button>
+               </form>
+             </div>`
+          : "";
+
+        return `
+          <article class="rounded-2xl border ${cardBg} p-4 sm:p-5 transition">
+            <div class="flex items-start gap-3.5">
+              <div class="pt-0.5">
+                <input type="checkbox" class="task-checkbox" data-complete-id="${escapeHtml(task.id)}" data-complete-title="${escapeHtml(task.title)}"
+                  aria-label="勾選核銷 ${escapeHtml(task.title)}" ${isDone ? "checked disabled" : ""} />
+              </div>
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    ${statusBadge}
+                    <h3 class="text-base ${titleClass} break-words">${escapeHtml(task.title)}</h3>
+                  </div>
+                  <button type="button" data-toggle-notes="${escapeHtml(task.id)}"
+                    class="px-2.5 py-1 rounded-lg border border-stoneBorder bg-paper/80 hover:bg-stone-100 text-xs text-ink font-medium shrink-0 transition">
+                    備註 (${notes.length}) ${isExpanded ? "▲" : "▼"}
+                  </button>
+                </div>
+
+                <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-warmMuted">
+                  <span class="${(dStatus === "overdue" || dStatus === "soon") ? "text-crimson font-semibold" : ""}">
+                    <strong>截止時間：</strong>${escapeHtml(task.deadline)}
+                  </span>
+                  <span><strong>登記人：</strong>${escapeHtml(task.registrant)}</span>
+                  <span><strong>登記日期：</strong>${escapeHtml(task.regDate)}</span>
+                </div>
+
+                ${completionRow}
+                ${notesSectionHtml}
+              </div>
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function renderWhispers() {
+      const container = document.getElementById("whisperListContainer");
+      const hint = document.getElementById("whisperPrivacyHint");
+      if (state.user) {
+        hint.textContent = `目前為「${state.user.displayName}（${state.user.username}）」的專屬私人雜記區，其他帳號無法讀取。`;
+      }
+
+      if (state.loadingWhispers) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-10 text-center text-sm text-warmMuted">
+            正在讀取您的個人雜記...
+          </div>`;
+        return;
+      }
+
+      if (state.whispers.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl border border-stoneBorder p-10 text-center">
+            <p class="text-sm text-warmMuted">您目前還沒有建立任何個人竊竊私語雜記。</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = state.whispers.map((w) => {
+        const isEditing = state.editingWhisperId === w.id;
+        const timeMeta = w.updatedAt
+          ? `建立：${escapeHtml(w.createdAt)}｜最後更新：${escapeHtml(w.updatedAt)}`
+          : `建立：${escapeHtml(w.createdAt)}`;
+
+        if (isEditing) {
+          return `
+            <article class="bg-white rounded-2xl border-2 border-seal/40 p-4 sm:p-5 space-y-3">
+              <form class="edit-whisper-form space-y-3" data-whisper-id="${escapeHtml(w.id)}">
+                <textarea name="editContent" rows="3" required
+                  class="w-full px-3.5 py-2.5 rounded-lg border border-stoneBorder bg-whisperBg focus:bg-white focus:outline-none focus:ring-2 focus:ring-seal/30 text-sm resize-y">${escapeHtml(w.content)}</textarea>
+                <div class="flex items-center justify-end gap-2">
+                  <button type="button" data-cancel-edit-whisper="1"
+                    class="px-3.5 py-1.5 rounded-lg border border-stoneBorder text-xs font-medium text-ink hover:bg-stone-50 transition">
+                    取消
+                  </button>
+                  <button type="submit"
+                    class="px-4 py-1.5 rounded-lg bg-seal hover:bg-sealDark text-white text-xs font-medium transition">
+                    儲存修改
+                  </button>
+                </div>
+              </form>
+            </article>`;
+        }
+
+        return `
+          <article class="bg-white rounded-2xl border border-stoneBorder p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3">
+              <p class="text-sm text-ink whitespace-pre-wrap leading-relaxed flex-1">${escapeHtml(w.content)}</p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-whisper="${escapeHtml(w.id)}"
+                  class="px-2.5 py-1 rounded-md text-xs text-ink border border-stoneBorder hover:bg-stone-50 transition">
+                  編輯
+                </button>
+                <button type="button" data-delete-whisper="${escapeHtml(w.id)}"
+                  class="px-2.5 py-1 rounded-md text-xs text-warmMuted hover:text-crimson hover:bg-red-50 transition">
+                  刪除
+                </button>
+              </div>
+            </div>
+            <div class="mt-3 pt-2 border-t border-stoneBorder/70 text-xs text-warmMuted">
+              ${timeMeta}
+            </div>
+          </article>`;
+      }).join("");
+    }
+
+    function renderMainTabs() {
+      const tasksPanel = document.getElementById("tasksTabPanel");
+      const whispersPanel = document.getElementById("whispersTabPanel");
+
+      document.querySelectorAll(".main-tab-btn").forEach((btn) => {
+        const active = btn.dataset.mainTab === state.activeTab;
+        btn.className = `main-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition ${
+          active ? "bg-seal text-white" : "text-warmMuted hover:text-ink"
+        }`;
+      });
+
+      if (state.activeTab === "tasks") {
+        tasksPanel.classList.remove("hidden");
+        whispersPanel.classList.add("hidden");
+      } else {
+        tasksPanel.classList.add("hidden");
+        whispersPanel.classList.remove("hidden");
+      }
+    }
+
+    function renderAll() {
+      renderModeIndicator();
+      const loginSection = document.getElementById("loginSection");
+      const appSection = document.getElementById("appSection");
+      const userControls = document.getElementById("userControls");
+      const userBadge = document.getElementById("currentUserBadge");
+
+      if (state.user) {
+        loginSection.classList.add("hidden");
+        appSection.classList.remove("hidden");
+        userControls.classList.remove("hidden");
+        userControls.classList.add("flex");
+        userBadge.textContent = `${state.user.displayName}（${state.user.username}）`;
+        renderMainTabs();
+        renderStats();
+        renderTaskList();
+        renderWhispers();
+      } else {
+        loginSection.classList.remove("hidden");
+        appSection.classList.add("hidden");
+        userControls.classList.add("hidden");
+        userControls.classList.remove("flex");
+      }
+    }
+
+    // Event Bindings
+    function bindEvents() {
+      document.getElementById("loginForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleLogin(
+          document.getElementById("loginUsername").value.trim(),
+          document.getElementById("loginPassword").value
+        );
+      });
+
+      document.querySelectorAll(".demo-fill-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.getElementById("loginUsername").value = btn.dataset.demoUser;
+          document.getElementById("loginPassword").value = btn.dataset.demoPass;
+          handleLogin(btn.dataset.demoUser, btn.dataset.demoPass);
+        });
+      });
+
+      document.getElementById("logoutBtn").addEventListener("click", () => handleLogout(false));
+
+      document.querySelectorAll(".main-tab-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.activeTab = btn.dataset.mainTab;
+          renderMainTabs();
+        });
+      });
+
+      document.getElementById("refreshBtn").addEventListener("click", async () => {
+        await Promise.all([fetchTasks(), fetchWhispers()]);
+        showToast("已重新同步資料", "info");
+      });
+
+      document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("taskNameInput").value;
+        const due = document.getElementById("taskDueInput").value;
+        const note = document.getElementById("taskInitialNoteInput").value;
+        if (!title.trim() || !due) return;
+        handleAddTask(title, due, note);
+      });
+
+      document.querySelectorAll(".filter-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          state.filter = tab.dataset.filter;
+          document.querySelectorAll(".filter-tab").forEach((t) => {
+            const active = t.dataset.filter === state.filter;
+            t.className = `filter-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition ${
+              active ? "bg-ink text-white" : "text-warmMuted hover:text-ink"
+            }`;
+          });
+          renderTaskList();
+        });
+      });
+
+      document.getElementById("searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        renderTaskList();
+      });
+
+      // Delegated Task List Events
+      const taskContainer = document.getElementById("taskListContainer");
+      taskContainer.addEventListener("change", (e) => {
+        const cb = e.target.closest("input[data-complete-id]");
+        if (!cb) return;
+        // Revert visual check until confirmed in modal
+        cb.checked = false;
+        state.pendingCompleteTask = { id: cb.dataset.completeId, title: cb.dataset.completeTitle };
+        document.getElementById("completeModalText").textContent =
+          `即將將「${cb.dataset.completeTitle}」標記為已核銷，系統將自動記錄完成人（${state.user.displayName}）與完成時間並寄出通知信。`;
+        document.getElementById("completeModal").classList.remove("hidden");
+      });
+
+      taskContainer.addEventListener("click", (e) => {
+        const toggleBtn = e.target.closest("button[data-toggle-notes]");
+        if (!toggleBtn) return;
+        const id = toggleBtn.dataset.toggleNotes;
+        state.expandedNoteIds[id] = !state.expandedNoteIds[id];
+        renderTaskList();
+      });
+
+      taskContainer.addEventListener("submit", (e) => {
+        const form = e.target.closest("form.add-note-form");
+        if (!form) return;
+        e.preventDefault();
+        const input = form.querySelector('input[name="noteContent"]');
+        handleAddNote(form.dataset.taskId, form.dataset.taskTitle, input.value);
+      });
+
+      // Complete Task Modal
+      document.getElementById("cancelCompleteBtn").addEventListener("click", () => {
+        state.pendingCompleteTask = null;
+        document.getElementById("completeModal").classList.add("hidden");
+      });
+
+      document.getElementById("confirmCompleteBtn").addEventListener("click", () => {
+        const target = state.pendingCompleteTask;
+        state.pendingCompleteTask = null;
+        document.getElementById("completeModal").classList.add("hidden");
+        if (target) handleCompleteTask(target.id);
+      });
+
+      // Whispers Form & Delegated Events
+      document.getElementById("addWhisperForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleAddWhisper(document.getElementById("whisperContentInput").value);
+      });
+
+      const whisperContainer = document.getElementById("whisperListContainer");
+      whisperContainer.addEventListener("click", (e) => {
+        const editBtn = e.target.closest("button[data-edit-whisper]");
+        if (editBtn) {
+          state.editingWhisperId = editBtn.dataset.editWhisper;
+          renderWhispers();
+          return;
+        }
+        const cancelBtn = e.target.closest("button[data-cancel-edit-whisper]");
+        if (cancelBtn) {
+          state.editingWhisperId = null;
+          renderWhispers();
+          return;
+        }
+        const delBtn = e.target.closest("button[data-delete-whisper]");
+        if (delBtn) {
+          state.pendingDeleteWhisperId = delBtn.dataset.deleteWhisper;
+          document.getElementById("deleteWhisperModal").classList.remove("hidden");
+        }
+      });
+
+      whisperContainer.addEventListener("submit", (e) => {
+        const form = e.target.closest("form.edit-whisper-form");
+        if (!form) return;
+        e.preventDefault();
+        const textarea = form.querySelector('textarea[name="editContent"]');
+        handleUpdateWhisper(form.dataset.whisperId, textarea.value);
+      });
+
+      document.getElementById("cancelDeleteWhisperBtn").addEventListener("click", () => {
+        state.pendingDeleteWhisperId = null;
+        document.getElementById("deleteWhisperModal").classList.add("hidden");
+      });
+
+      document.getElementById("confirmDeleteWhisperBtn").addEventListener("click", () => {
+        const id = state.pendingDeleteWhisperId;
+        state.pendingDeleteWhisperId = null;
+        document.getElementById("deleteWhisperModal").classList.add("hidden");
+        if (id) handleDeleteWhisper(id);
+      });
+
+      // Settings Modal
+      const settingsModal = document.getElementById("settingsModal");
+      document.getElementById("openSettingsBtn").addEventListener("click", () => {
+        document.getElementById("gasUrlInput").value = state.gasUrl;
+        settingsModal.classList.remove("hidden");
+      });
+
+      document.getElementById("closeSettingsBtn").addEventListener("click", () => {
+        settingsModal.classList.add("hidden");
+      });
+
+      document.getElementById("clearGasUrlBtn").addEventListener("click", () => {
+        state.gasUrl = "";
+        writeStorage(STORAGE_KEYS.GAS_URL, null);
+        settingsModal.classList.add("hidden");
+        handleLogout(false);
+        showToast("已切換為單機預覽模式", "info");
+      });
+
+      document.getElementById("settingsForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const url = document.getElementById("gasUrlInput").value.trim();
+        if (url && !url.startsWith("https://script.google.com/")) {
+          showToast("請輸入正確的 https://script.google.com/.../exec 網址", "error");
+          return;
+        }
+        state.gasUrl = url;
+        writeStorage(STORAGE_KEYS.GAS_URL, url || null);
+        settingsModal.classList.add("hidden");
+        handleLogout(false);
+        showToast(url ? "已儲存 GAS 網址，請以帳號管理工作表之帳密登入" : "已切換為單機預覽模式", "success");
+      });
+    }
+
+    function init() {
+      state.gasUrl = readStorage(STORAGE_KEYS.GAS_URL, "") || DEFAULT_GAS_API_URL;
+      document.getElementById("taskDueInput").value = getDefaultDueInput();
+      bindEvents();
+
+      const savedSession = readStorage(STORAGE_KEYS.SESSION, "");
+      if (savedSession) {
+        try {
+          const parsed = JSON.parse(savedSession);
+          if (parsed && parsed.user && parsed.token) {
+            state.user = parsed.user;
+            state.token = parsed.token;
+            if (isDemoMode()) {
+              state.tasks = loadDemoTasks();
+              const wMap = loadAllDemoWhispersMap();
+              state.whispers = Array.isArray(wMap[state.user.username]) ? wMap[state.user.username] : [];
+              renderAll();
+            } else {
+              renderAll();
+              Promise.all([fetchTasks(), fetchWhispers()]);
+            }
+            return;
+          }
+        } catch (e) {}
+      }
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>
