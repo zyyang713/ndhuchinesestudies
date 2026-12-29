@@ -170,6 +170,10 @@
           </div>
         </div>
       </div>
+
+      <p class="text-center text-xs text-warmMuted mt-4 leading-relaxed">
+        前後端分離架構：透過獨立帳密驗證，完全不受 Chrome 學校帳號或多重 Google 帳號切換影響。
+      </p>
     </div>
   </main>
 
@@ -592,7 +596,7 @@
     // 1. GAS 後端部署網址（上傳 GitHub Pages 前可填於此，全員自動連線）
     // 例：const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycb.../exec";
     // =========================================================================
-    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbzwWtLRlfeZuXoSMJNy565dKW9zlcPy_uLNcY7qkfJp45azrBQaqDs6d0DxHKgM8uyS/exec";
+    const DEFAULT_GAS_API_URL = "https://script.google.com/macros/s/AKfycbx1Q8IVGMrCCaC3iuQxd-_UNysLGrCJtneMX366CpWvgD8reOVtXzIHaQf_zeOVTQ7C/exec";
 
     // =========================================================================
     // 2. 編務工具箱預設清單（日後要新增功能模組，直接在此陣列新增項目即可！）
@@ -752,6 +756,45 @@
           localStorage.setItem(key, value);
         }
       } catch (e) {}
+    }
+
+    function readSession(key, fallback) {
+      try {
+        const raw = sessionStorage.getItem(key);
+        return raw !== null ? raw : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function writeSession(key, value) {
+      try {
+        if (value === null) {
+          sessionStorage.removeItem(key);
+        } else {
+          sessionStorage.setItem(key, value);
+        }
+      } catch (e) {}
+    }
+
+    function isValidHttpsUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw);
+        return u.protocol === "https:";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isValidGasUrl(raw) {
+      if (!raw) return false;
+      try {
+        const u = new URL(raw);
+        return u.protocol === "https:" && u.hostname === "script.google.com";
+      } catch (e) {
+        return false;
+      }
     }
 
     function isDemoMode() {
@@ -955,7 +998,7 @@
 
         state.activeView = "dashboard";
         state.editingWhisperId = null;
-        writeStorage(STORAGE_KEYS.SESSION, JSON.stringify({ user: state.user, token: state.token }));
+        writeSession(STORAGE_KEYS.SESSION, JSON.stringify({ user: state.user, token: state.token }));
         showToast(`歡迎回來，${state.user.displayName}`, "success");
         renderAll();
       } catch (err) {
@@ -976,6 +1019,7 @@
       state.tasks = [];
       state.whispers = [];
       state.editingWhisperId = null;
+      writeSession(STORAGE_KEYS.SESSION, null);
       writeStorage(STORAGE_KEYS.SESSION, null);
       document.getElementById("loginPassword").value = "";
       closeMobileDrawer();
@@ -1571,15 +1615,21 @@
         const iframe = document.createElement("iframe");
         iframe.title = tool.name;
         iframe.className = "w-full h-[78vh] min-h-[640px] border-0 bg-white";
+        iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-downloads allow-forms allow-modals allow-popups");
         iframe.srcdoc = decodeBase64Utf8(BUILTIN_TOOL_HTML_B64[tool.builtInHtmlKey]);
         frameBox.appendChild(iframe);
-      } else if (tool.url) {
+      } else if (tool.url && isValidHttpsUrl(tool.url)) {
         editBtn.classList.remove("hidden");
         extBtn.href = tool.url;
         extBtn.classList.remove("hidden");
-        frameBox.innerHTML = `
-          <iframe src="${escapeHtml(tool.url)}" title="${escapeHtml(tool.name)}"
-            class="w-full h-[72vh] min-h-[520px] border-0 bg-white"></iframe>`;
+        frameBox.innerHTML = "";
+        const iframe = document.createElement("iframe");
+        iframe.src = tool.url;
+        iframe.title = tool.name;
+        iframe.className = "w-full h-[72vh] min-h-[520px] border-0 bg-white";
+        iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-downloads allow-popups");
+        iframe.setAttribute("referrerpolicy", "no-referrer");
+        frameBox.appendChild(iframe);
       } else {
         editBtn.classList.remove("hidden");
         extBtn.classList.add("hidden");
@@ -1784,6 +1834,10 @@
         const description = document.getElementById("toolDescInput").value.trim();
         const url = document.getElementById("toolUrlInput").value.trim();
         if (!name) return;
+        if (url && !isValidHttpsUrl(url)) {
+          showToast("工具網址僅允許使用安全的 https:// 協定", "error");
+          return;
+        }
 
         if (editId) {
           const target = state.tools.find((t) => t.id === editId);
@@ -1953,7 +2007,7 @@
       document.getElementById("settingsForm").addEventListener("submit", (e) => {
         e.preventDefault();
         const url = document.getElementById("gasUrlInput").value.trim();
-        if (url && !url.startsWith("https://script.google.com/")) {
+        if (url && !isValidGasUrl(url)) {
           showToast("請輸入正確的 https://script.google.com/.../exec 網址", "error");
           return;
         }
@@ -1971,7 +2025,8 @@
       document.getElementById("taskDueInput").value = getDefaultDueInput();
       bindEvents();
 
-      const savedSession = readStorage(STORAGE_KEYS.SESSION, "");
+      writeStorage(STORAGE_KEYS.SESSION, null);
+      const savedSession = readSession(STORAGE_KEYS.SESSION, "");
       if (savedSession) {
         try {
           const parsed = JSON.parse(savedSession);
